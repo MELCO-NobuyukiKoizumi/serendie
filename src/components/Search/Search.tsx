@@ -180,6 +180,7 @@ export const Search: React.FC<SearchStyleProps> = ({
       collection={collection}
       lazyMount
       unmountOnExit
+      allowCustomValue
       positioning={{
         offset: {
           mainAxis: 2,
@@ -195,14 +196,12 @@ export const Search: React.FC<SearchStyleProps> = ({
           <SerendieSymbolMagnifyingGlass className={styles.icon} />
         </div>
         <Combobox.Input className={styles.input} />
-        {/* ARK UIではOpenのトリガーも用意されているがデザインではナシ */}
-        {items.length > 0 && (
-          <Combobox.Trigger>
-            <div className={styles.closeIcon}>
-              <SerendieSymbolClose className={styles.icon} />
-            </div>
-          </Combobox.Trigger>
-        )}
+        {/* hidden=false にして常に ClearTrigger を表示 */}
+        <Combobox.ClearTrigger hidden={false}>
+          <div>
+            <SerendieSymbolClose className={styles.icon} />
+          </div>
+        </Combobox.ClearTrigger>
       </Combobox.Control>
       <Portal disabled={!portalled} container={portalContainerRef}>
         <Combobox.Positioner>
