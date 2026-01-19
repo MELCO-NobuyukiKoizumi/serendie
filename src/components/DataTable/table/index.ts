@@ -8,3 +8,5 @@ export { HeaderCheckbox } from "./HeaderCheckbox";
 export { BodyCheckbox } from "./BodyCheckbox";
 export { Tbody } from "./Tbody";
 export { HeaderCell } from "./HeaderCell";
+export { Resizer } from "./Resizer";
+export { Divider } from "./Divider";

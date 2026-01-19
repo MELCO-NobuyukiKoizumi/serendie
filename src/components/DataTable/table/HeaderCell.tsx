@@ -1,8 +1,10 @@
 import { SerendieSymbol } from "@serendie/symbols";
 import { css, cva, cx } from "../../../../styled-system/css";
+import { DataTable } from "..";
 
 const tableHeaderCellStyle = cva({
   base: {
+    position: "relative",
     borderBottom: "1px solid",
     borderColor: "sd.system.color.component.outline",
     fontFamily: "Roboto, sans-serif",
@@ -27,6 +29,11 @@ export const HeaderCell = ({
   sortable = false,
   sortDirection,
   onSort,
+  isFirstColumn,
+  isLastColumn,
+  enableRowSelection,
+  onResize,
+  onReset,
   className,
   ...props
 }: React.PropsWithChildren<{
@@ -35,12 +42,22 @@ export const HeaderCell = ({
   sortable?: boolean;
   sortDirection?: "asc" | "desc" | false;
   onSort?: () => void;
+  isFirstColumn?: boolean;
+  isLastColumn?: boolean;
+  enableRowSelection?: boolean;
+  onResize?: (event: React.MouseEvent | React.TouchEvent) => void;
+  onReset?: () => void;
   className?: string;
 }> &
   React.ComponentProps<"th">) => {
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (sortable && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
+      onSort?.();
+    }
+  };
+  const handleClick = () => {
+    if (sortable) {
       onSort?.();
     }
   };
@@ -58,7 +75,6 @@ export const HeaderCell = ({
               : undefined
       }
       tabIndex={sortable ? 0 : undefined}
-      onClick={sortable ? onSort : undefined}
       onKeyDown={handleKeyDown}
       className={cx(tableHeaderCellStyle({ size, state }), className)}
       style={{
@@ -67,12 +83,14 @@ export const HeaderCell = ({
       }}
       {...props}
     >
+      {isFirstColumn && enableRowSelection && <DataTable.Divider />}
       <span
         className={css({
           display: "inline-flex",
           alignItems: "center",
           verticalAlign: "middle",
         })}
+        onClick={handleClick}
       >
         {children}
         {sortable &&
@@ -90,6 +108,11 @@ export const HeaderCell = ({
             <SerendieSymbol name="chevron-up-down" style={{ marginLeft: 4 }} />
           ))}
       </span>
+      <DataTable.Resizer
+        onResize={onResize}
+        onReset={onReset}
+        styleType={isLastColumn ? "last" : "default"}
+      />
     </th>
   );
 };

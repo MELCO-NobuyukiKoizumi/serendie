@@ -1,7 +1,8 @@
-import { Row as TanstackRow, flexRender, Cell } from "@tanstack/react-table";
+import { flexRender, Cell } from "@tanstack/react-table";
 import { DataTable } from "..";
 import { cva } from "../../../../styled-system/css";
 import { CellType } from "./BodyCell";
+import { memo } from "react";
 
 const rowStyle = cva({
   base: {
@@ -55,30 +56,50 @@ const rowStyle = cva({
   },
 });
 
-export function Row<TData>({
-  row,
-  enableRowSelection,
-}: {
-  row: TanstackRow<TData>;
+type DataTableRowProps<TData> = {
+  rowId: string;
+  isSelected: boolean;
+  getToggleSelectedHandler?: (event: unknown) => void;
+  cells: Cell<TData, unknown>[];
   enableRowSelection?: boolean;
-}) {
+};
+
+export function Row<TData>(props: DataTableRowProps<TData>) {
+  const {
+    rowId,
+    isSelected,
+    getToggleSelectedHandler,
+    cells,
+    enableRowSelection,
+  } = props;
+
   return (
     <DataTable.Tr
       className={rowStyle({
-        state: row.getIsSelected() ? "selected" : undefined,
+        state: isSelected ? "selected" : undefined,
       })}
     >
       {enableRowSelection && (
         <DataTable.BodyCheckbox
-          checked={row.getIsSelected()}
-          onChange={row.getToggleSelectedHandler()}
-          value={row.id}
+          checked={isSelected}
+          onChange={getToggleSelectedHandler}
+          value={rowId}
         />
       )}
-      {row.getVisibleCells().map((cell) => {
+      {cells.map((cell) => {
         const type = getCellType(cell);
         return (
-          <DataTable.BodyCell key={cell.id} type={type}>
+          <DataTable.BodyCell
+            key={cell.id}
+            type={type}
+            {...{
+              style: {
+                width: cell.column.getSize(),
+                borderLeft:
+                  "1px solid var(--colors-sd-system-color-component-outline)",
+              },
+            }}
+          >
             {flexRender(cell.column.columnDef.cell, cell.getContext())}
           </DataTable.BodyCell>
         );
@@ -97,3 +118,20 @@ function getCellType<TData>(cell: Cell<TData, unknown>): CellType | string {
   }
   return "default";
 }
+
+// カスタム比較関数
+function areEqual<TData>(
+  prev: DataTableRowProps<TData>,
+  next: DataTableRowProps<TData>
+): boolean {
+  return (
+    prev.rowId === next.rowId &&
+    prev.isSelected === next.isSelected &&
+    prev.cells.every((cell, index) => {
+      const nextCell = next.cells[index];
+      return cell.getValue() === nextCell.getValue();
+    }) // cellsの内容が全て同じなら再レンダリングしない
+  );
+}
+
+export default memo(Row, areEqual);

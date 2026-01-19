@@ -14,6 +14,8 @@ import {
   BodyCheckbox,
   Tbody,
   HeaderCell,
+  Resizer,
+  Divider,
 } from "./table";
 
 interface DataTableCompound {
@@ -23,6 +25,8 @@ interface DataTableCompound {
   BodyCell: typeof BodyCell;
   BodyCheckbox: typeof BodyCheckbox;
   Tbody: typeof Tbody;
+  Resizer: typeof Resizer;
+  Divider: typeof Divider;
   HeaderCell: typeof HeaderCell;
   HeaderCheckbox: typeof HeaderCheckbox;
   HeaderRow: typeof HeaderRow;
@@ -37,6 +41,8 @@ const DataTable = DataTableComponent as DataTableCompound;
 DataTable.BodyCell = BodyCell;
 DataTable.BodyCheckbox = BodyCheckbox;
 DataTable.Tbody = Tbody;
+DataTable.Resizer = Resizer;
+DataTable.Divider = Divider;
 DataTable.HeaderCell = HeaderCell;
 DataTable.HeaderCheckbox = HeaderCheckbox;
 DataTable.HeaderRow = HeaderRow;
